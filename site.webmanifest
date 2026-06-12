@@ -1,0 +1,12 @@
+{
+  "name": "CatchUP",
+  "short_name": "CatchUP",
+  "description": "Telegram-бот, который читает твои чаты и каждый вечер присылает список незакрытых дел.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

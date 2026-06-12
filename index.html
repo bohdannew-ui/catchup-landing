@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="hybrid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CatchUP — бот, который не даёт задачам потеряться в чатах</title>
+<meta name="description" content="CatchUP анализирует переписки в Telegram и каждый вечер присылает список того, что ты обещал сделать, но не сделал. 7 дней бесплатно.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="canonical" href="https://catchup.app/">
+
+<!-- Icons & manifest -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- Open Graph (Telegram, Facebook, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CatchUP">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://catchup.app/">
+<meta property="og:title" content="Ты договорился. И забыл. Мы напомним.">
+<meta property="og:description" content="Telegram-бот читает твои чаты и каждый вечер присылает список незакрытых дел: обещания, вопросы без ответа, задачи от коллег.">
+<meta property="og:image" content="https://catchup.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ты договорился. И забыл. Мы напомним.">
+<meta name="twitter:description" content="Telegram-бот читает твои чаты и каждый вечер присылает список незакрытых дел.">
+<meta name="twitter:image" content="https://catchup.app/og-image.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Golos+Text:wght@400;500;600;700;800;900&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&family=Geologica:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="catchup.css">
+<script>/* gate entrance animation pre-paint; landing.js removes it if transitions don't tick */
+document.documentElement.classList.add('anim');</script>
+</head>
+<body>
+<template id="__bundler_thumbnail">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#0A0A0F"/>
+  <circle cx="50" cy="42" r="22" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="104 40" transform="rotate(-90 50 42)"/>
+  <path d="M50 20 l9 7 -9 7 z" fill="#7C3AED"/>
+  <text x="50" y="82" font-family="Arial" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">CatchUP</text>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2AABEE"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+</svg>
+</template>
+<div class="grain"></div>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav">
+  <a class="brand" href="#top"><span class="mark">↺</span>CatchUP</a>
+  <div class="nav-links">
+    <a class="lnk" href="#how">Как работает</a>
+    <a class="lnk" href="#price">Цена</a>
+    <a class="nav-cta" href="https://t.me/catchup_ai_bot">Открыть бота</a>
+  </div>
+</nav>
+
+<span id="top"></span>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <span class="glow1"></span><span class="glow2"></span><span class="glow3"></span>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 3.5 2.7 11c-1.3.5-1.3 1.7-.2 2l4.9 1.5 1.9 6c.2.6.1.9.7.9.5 0 .7-.2 1-.5l2.6-2.5 5 3.7c.9.5 1.6.2 1.8-.9L23.9 5c.3-1.4-.5-2-1.9-1.5Z"/></svg>
+        Нативно в Telegram · сводка каждый вечер
+      </span>
+      <h1 id="heroTitle">
+        <span>Ты договорился.</span>
+        <span>И забыл.</span>
+        <span class="accent">Мы напомним.</span>
+      </h1>
+      <p class="lead">CatchUP анализирует переписки в Telegram и каждый вечер присылает список того, что ты обещал сделать, но не сделал.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://t.me/catchup_ai_bot">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 3.5 2.7 11c-1.3.5-1.3 1.7-.2 2l4.9 1.5 1.9 6c.2.6.1.9.7.9.5 0 .7-.2 1-.5l2.6-2.5 5 3.7c.9.5 1.6.2 1.8-.9L23.9 5c.3-1.4-.5-2-1.9-1.5Z"/></svg>
+          <span class="js-cta-text">Попробовать бесплатно 7 дней</span>
+        </a>
+        <span class="subnote">7 дней бесплатно · потом 200 <span style="color:#f5c518">★</span> (~$3)/мес · отмена в любой момент</span>
+      </div>
+    </div>
+
+    <!-- phone -->
+    <div class="phone">
+      <div class="phone-stat">
+        <span class="ps-ic">🔔</span>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px"><span class="ps-n">4 дела</span><span class="ps-live"></span></div>
+          <div class="ps-l">найдено сегодня</div>
+        </div>
+      </div>
+      <div class="island"></div>
+      <div class="screen">
+        <div class="sb">
+          <div class="sb-row"><span>9:41</span><span class="icons">●●● <span>📶</span> <span>🔋</span></span></div>
+          <div class="chat-head">
+            <span class="back">‹</span>
+            <div class="av">C</div>
+            <div><div class="nm">CatchUP</div><div class="st">bot</div></div>
+          </div>
+        </div>
+        <div class="msgs">
+          <div class="daydiv">сегодня, 20:00</div>
+          <div class="bubble"><div class="t">📋 Сводка за сегодня</div><div class="s">4 незакрытых дела из твоих чатов</div></div>
+          <div class="task">
+            <div class="tag">ОБЕЩАНИЕ</div>
+            <div class="ti">Отправить договор Ивану</div>
+            <div class="src">из чата «Иван Петров» · вчера</div>
+            <div class="acts">
+              <div class="b primary">✅ Сделал</div>
+              <div class="b snooze">💤 Снуз</div>
+              <div class="b done">⏭</div>
+            </div>
+          </div>
+          <div class="peek"><div class="tag">ВОПРОС БЕЗ ОТВЕТА</div><div class="ti">Ответить Маше по срокам проекта</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MARQUEE — lost messages ================= -->
+<section class="marquee-band">
+  <div class="marquee-label">что прямо сейчас тонет в переписках</div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="mfrag lost"><span class="who">Иван</span>Скинь договор, как будет время</span>
+      <span class="mfrag lost"><span class="who">Ты</span>Да, до пятницы сделаю 👍</span>
+      <span class="mfrag lost"><span class="who">Маша</span>Посмотрел макет? Ждём комменты</span>
+      <span class="mfrag lost"><span class="who">Бухгалтерия</span>Нужны реквизиты до конца недели</span>
+      <span class="mfrag lost"><span class="who">Клиент</span>Напомните, когда стартуем?</span>
+      <span class="mfrag lost"><span class="who">Коллега</span>Перезвони по бюджету завтра</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Иван</span>Скинь договор, как будет время</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Ты</span>Да, до пятницы сделаю 👍</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Маша</span>Посмотрел макет? Ждём комменты</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Бухгалтерия</span>Нужны реквизиты до конца недели</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Клиент</span>Напомните, когда стартуем?</span>
+      <span class="mfrag lost" aria-hidden="true"><span class="who">Коллега</span>Перезвони по бюджету завтра</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="section" id="problem">
+  <div class="container">
+    <span class="eyebrow reveal"><span class="eno">01</span>Знакомо?</span>
+    <h2 class="section-title reveal">Задачи живут в чатах. И там же умирают.</h2>
+    <p class="section-sub reveal">Десятки переписок, сотни сообщений в день. Что-то важное обязательно тонет — и всплывает, когда уже поздно.</p>
+
+    <div class="prob-grid">
+      <div class="prob-card reveal">
+        <div class="prob-frag"><span class="who">Ты, в понедельник</span>Да, до конца недели всё сделаю 👍</div>
+        <span class="prob-status"><span class="x">✕</span> договорился и забыл</span>
+        <h3>Пообещал и не сделал</h3>
+        <p>Сказал «сделаю» в потоке переписки — и оно растворилось среди новых сообщений.</p>
+      </div>
+      <div class="prob-card reveal">
+        <div class="prob-frag"><span class="who">Клиент</span>Скинь, пожалуйста, счёт и реквизиты</div>
+        <span class="prob-status"><span class="x">✕</span> потерялось в переписке</span>
+        <h3>Потерял задачу в чате</h3>
+        <p>Просьба пришла между двумя другими — пролистал, отвлёкся, и она ушла вверх ленты.</p>
+      </div>
+      <div class="prob-card reveal">
+        <div class="prob-frag"><span class="who">Коллега</span>Ну что, посмотрел? Ждём только тебя</div>
+        <span class="prob-status"><span class="x">✕</span> ждёт ответа третий день</span>
+        <h3>Коллега ждёт ответа</h3>
+        <p>Вопрос требует решения, а ты даже не помнишь, что его задавали. Команда стоит.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="section" id="how" style="background:var(--bg-alt)">
+  <div class="container">
+    <span class="eyebrow reveal"><span class="eno">02</span>Как работает</span>
+    <h2 class="section-title reveal">Три шага. Дальше — само.</h2>
+    <p class="section-sub reveal">Никакого ручного ввода и списков задач. Подключаешь один раз — бот делает остальное.</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">1</div>
+        <h3>Подключи бота</h3>
+        <p>Открой CatchUP в Telegram и дай доступ к чатам, которые хочешь отслеживать. Минута на настройку.</p>
+        <span class="arrow">→</span>
+      </div>
+      <div class="step reveal">
+        <div class="num">2</div>
+        <h3>Бот читает чаты</h3>
+        <p>CatchUP анализирует переписки и находит обещания, вопросы без ответа и задачи от коллег. Автоматически.</p>
+        <span class="arrow">→</span>
+      </div>
+      <div class="step reveal">
+        <div class="num">3</div>
+        <h3>Получай сводку вечером</h3>
+        <p>Каждый день в 20:00 — список незакрытых дел. Отметил сделанное, остальное перенёс на завтра.</p>
+        <span class="arrow">→</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT IT FINDS ================= -->
+<section class="section" id="finds">
+  <div class="container">
+    <span class="eyebrow reveal"><span class="eno">03</span>Что находит</span>
+    <h2 class="section-title reveal">Реальные дела из твоих переписок</h2>
+    <p class="section-sub reveal">Не абстрактные «напоминалки», а конкретные задачи, вытащенные из контекста твоих чатов.</p>
+
+    <div class="finds-bento">
+      <div class="find-lead reveal">
+        <div class="lead-head">
+          <span class="lh-ic">📋</span>
+          <div>
+            <div class="lead-title">Сводка за сегодня</div>
+            <div class="lead-sub">4 пункта · 20:00</div>
+          </div>
+        </div>
+        <ul class="lead-list">
+          <li><span class="d d1"></span><span class="lc">Обещание</span>Отправить договор Ивану</li>
+          <li><span class="d d2"></span><span class="lc">Вопрос</span>Ответить Маше по срокам</li>
+          <li><span class="d d3"></span><span class="lc">Дедлайн</span>Счёт и реквизиты до пятницы</li>
+          <li><span class="d d4"></span><span class="lc">Задача</span>Посмотреть макет команды</li>
+        </ul>
+        <div class="lead-foot">Приходит автоматически каждый вечер</div>
+      </div>
+      <div class="find reveal">
+        <div class="find-top"><span class="find-cat">Обещание</span><span class="find-src">чат «Иван Петров»</span></div>
+        <h3>Отправить договор Ивану</h3>
+        <div class="find-acts"><span class="b primary">✅ Сделал</span><span class="b">💤 Снуз</span><span class="b">⏭ Не актуально</span></div>
+      </div>
+      <div class="find reveal">
+        <div class="find-top"><span class="find-cat">Вопрос без ответа</span><span class="find-src">чат «Маша · дизайн»</span></div>
+        <h3>Ответить Маше по срокам проекта</h3>
+        <div class="find-acts"><span class="b primary">✅ Сделал</span><span class="b">💤 Снуз</span><span class="b">⏭ Не актуально</span></div>
+      </div>
+      <div class="find reveal">
+        <div class="find-top"><span class="find-cat">Дедлайн</span><span class="find-src">чат «Бухгалтерия»</span></div>
+        <h3>Прислать счёт и реквизиты до пятницы</h3>
+        <div class="find-acts"><span class="b primary">✅ Сделал</span><span class="b">💤 Снуз</span><span class="b">⏭ Не актуально</span></div>
+      </div>
+      <div class="find reveal">
+        <div class="find-top"><span class="find-cat">Задача от коллеги</span><span class="find-src">чат «Команда»</span></div>
+        <h3>Посмотреть макет и дать комментарии</h3>
+        <div class="find-acts"><span class="b primary">✅ Сделал</span><span class="b">💤 Снуз</span><span class="b">⏭ Не актуально</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICE ================= -->
+<section class="section" id="price" style="background:var(--bg-alt)">
+  <div class="container">
+    <span class="eyebrow reveal" style="display:block;text-align:center"><span class="eno">04</span>Цена</span>
+    <h2 class="section-title reveal" style="margin-left:auto;margin-right:auto;text-align:center;max-width:18ch">Начни бесплатно. Решишь — продолжишь.</h2>
+
+    <div class="price-wrap">
+      <div class="price-card reveal">
+        <span class="pglow"></span>
+        <div class="free">
+          <div class="price-free-label">Первые</div>
+          <div class="price-big">7 дней бесплатно</div>
+          <div class="price-then">потом <b>200 <span class="stars">★</span> (~$3)</b> в месяц · отмена в любой момент</div>
+          <ul class="price-list">
+            <li><span class="ck">✓</span>Сводка незакрытых дел каждый вечер</li>
+            <li><span class="ck">✓</span>Обещания, вопросы и задачи из всех чатов</li>
+            <li><span class="ck">✓</span>Кнопки «Сделал / Снуз / Не актуально»</li>
+            <li><span class="ck">✓</span>Работает автоматически — без ручного ввода</li>
+          </ul>
+          <a class="btn-primary" href="https://t.me/catchup_ai_bot">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 3.5 2.7 11c-1.3.5-1.3 1.7-.2 2l4.9 1.5 1.9 6c.2.6.1.9.7.9.5 0 .7-.2 1-.5l2.6-2.5 5 3.7c.9.5 1.6.2 1.8-.9L23.9 5c.3-1.4-.5-2-1.9-1.5Z"/></svg>
+            <span class="js-cta-text">Попробовать бесплатно 7 дней</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="section final" id="cta">
+  <span class="glow1"></span>
+  <div class="container final-inner">
+    <h2 class="reveal">Перестань держать задачи в голове.<br><span class="accent">Доверь их боту.</span></h2>
+    <a class="btn-primary reveal" href="https://t.me/catchup_ai_bot">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 3.5 2.7 11c-1.3.5-1.3 1.7-.2 2l4.9 1.5 1.9 6c.2.6.1.9.7.9.5 0 .7-.2 1-.5l2.6-2.5 5 3.7c.9.5 1.6.2 1.8-.9L23.9 5c.3-1.4-.5-2-1.9-1.5Z"/></svg>
+      <span class="js-cta-text">Попробовать бесплатно 7 дней</span>
+    </a>
+    <span class="subnote reveal">7 дней бесплатно · потом 200 <span style="color:#f5c518">★</span> (~$3)/мес</span>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <a class="brand" href="#top" style="font-size:18px"><span class="mark">↺</span>CatchUP</a>
+    <span class="muted">Бот, который читает твои чаты и не даёт ничему потеряться.</span>
+    <a class="flink" href="https://t.me/catchup_ai_bot">@catchup_ai_bot →</a>
+  </div>
+</footer>
+
+<script src="landing.js"></script>
+</body>
+</html>
